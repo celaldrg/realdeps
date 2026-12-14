@@ -1,0 +1,40 @@
+name: realdeps
+description: Block AI-hallucinated, slopsquatted and brand-new packages in manifests, READMEs, agent skills and CI scripts.
+author: celaldrg
+branding:
+  icon: shield
+  color: red
+inputs:
+  path:
+    description: Directory or file to scan
+    default: "."
+  fail-on:
+    description: block, warn or never
+    default: block
+  sarif:
+    description: Also write a SARIF report to this file (for github/codeql-action/upload-sarif)
+    default: ""
+  version:
+    description: realdeps version to install
+    default: v0.1.0
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@v5
+      with:
+        go-version: stable
+        cache: false
+    - shell: bash
+      env:
+        RD_VERSION: ${{ inputs.version }}
+      run: go install "github.com/celaldrg/realdeps@${RD_VERSION}"
+    - shell: bash
+      env:
+        RD_PATH: ${{ inputs.path }}
+        RD_FAIL_ON: ${{ inputs.fail-on }}
+        RD_SARIF: ${{ inputs.sarif }}
+      run: |
+        if [ -n "$RD_SARIF" ]; then
+          realdeps scan "$RD_PATH" --format sarif --fail-on never > "$RD_SARIF"
+        fi
+        realdeps scan "$RD_PATH" --fail-on "$RD_FAIL_ON"

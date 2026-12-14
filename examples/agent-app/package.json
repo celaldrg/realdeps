@@ -1,0 +1,13 @@
+{
+  "name": "agent-app-web",
+  "private": true,
+  "dependencies": {
+    "react": "^19.0.0",
+    "zod": "^3.23.8",
+    "lodahs": "^4.17.21"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "react-codeshift": "^1.0.0"
+  }
+}
